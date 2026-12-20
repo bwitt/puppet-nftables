@@ -22,29 +22,6 @@ describe 'nftables class' do
         firewalld_enable => false,
         clobber_default_config => $_clobber_default_config,
       }
-      $config_path = $facts['os']['family'] ? {
-        'Archlinux' => '/etc/nftables.conf',
-        'Debian' => '/etc/nftables.conf',
-        default => '/etc/sysconfig/nftables.conf',
-      }
-      $nft_path = $facts['os']['family'] ? {
-        'Archlinux' => '/usr/bin/nft',
-        default => '/usr/sbin/nft',
-      }
-      # nftables cannot be started in docker so replace service with a validation only.
-      systemd::dropin_file{"zzz_docker_nft.conf":
-        ensure  => present,
-        unit    => "nftables.service",
-        content => [
-          "[Service]",
-          "ExecStart=",
-          "ExecStart=${nft_path} -c -I /etc/nftables/puppet -f ${config_path}",
-          "ExecReload=",
-          "ExecReload=${nft_path} -c -I /etc/nftables/puppet -f ${config_path}",
-          "",
-          ].join("\n"),
-        notify  => Service["nftables"],
-      }
       EOS
       # Run it twice and test for idempotency
       apply_manifest(pp, catch_failures: true)
@@ -84,29 +61,6 @@ describe 'nftables class' do
       nftables::rule{'default_out-junk':
         content => 'A load of junk',
       }
-      $config_path = $facts['os']['family'] ? {
-        'Archlinux' => '/etc/nftables.conf',
-        'Debian' => '/etc/nftables.conf',
-        default => '/etc/sysconfig/nftables.conf',
-      }
-      $nft_path = $facts['os']['family'] ? {
-        'Archlinux' => '/usr/bin/nft',
-        default => '/usr/sbin/nft',
-      }
-      # nftables cannot be started in docker so replace service with a validation only.
-      systemd::dropin_file{"zzz_docker_nft.conf":
-        ensure  => present,
-        unit    => "nftables.service",
-        content => [
-          "[Service]",
-          "ExecStart=",
-          "ExecStart=${nft_path} -c -I /etc/nftables/puppet -f $config_path",
-          "ExecReload=",
-          "ExecReload=${nft_path} -c -I /etc/nftables/puppet -f $config_path",
-          "",
-          ].join("\n"),
-        notify  => Service["nftables"],
-      }
       EOS
       apply_manifest(pp, expect_failures: true)
     end
@@ -131,29 +85,6 @@ describe 'nftables class' do
         nat => false,
         clobber_default_config => $_clobber_default_config,
       }
-      $config_path = $facts['os']['family'] ? {
-        'Archlinux' => '/etc/nftables.conf',
-        'Debian' => '/etc/nftables.conf',
-        default => '/etc/sysconfig/nftables.conf',
-      }
-      $nft_path = $facts['os']['family'] ? {
-        'Archlinux' => '/usr/bin/nft',
-        default => '/usr/sbin/nft',
-      }
-      # nftables cannot be started in docker so replace service with a validation only.
-      systemd::dropin_file{"zzz_docker_nft.conf":
-        ensure  => present,
-        unit    => "nftables.service",
-        content => [
-          "[Service]",
-          "ExecStart=",
-          "ExecStart=${nft_path} -c -I /etc/nftables/puppet -f $config_path",
-          "ExecReload=",
-          "ExecReload=${nft_path} -c -I /etc/nftables/puppet -f $config_path",
-          "",
-          ].join("\n"),
-        notify  => Service["nftables"],
-      }
       EOS
       apply_manifest(pp, catch_failures: true)
     end
@@ -177,29 +108,6 @@ describe 'nftables class' do
         nat => true,
         nat_table_name => 'mycustomtablename',
         clobber_default_config => $_clobber_default_config,
-      }
-      $config_path = $facts['os']['family'] ? {
-        'Archlinux' => '/etc/nftables.conf',
-        'Debian' => '/etc/nftables.conf',
-        default => '/etc/sysconfig/nftables.conf',
-      }
-      $nft_path = $facts['os']['family'] ? {
-        'Archlinux' => '/usr/bin/nft',
-        default => '/usr/sbin/nft',
-      }
-      # nftables cannot be started in docker so replace service with a validation only.
-      systemd::dropin_file{"zzz_docker_nft.conf":
-        ensure  => present,
-        unit    => "nftables.service",
-        content => [
-          "[Service]",
-          "ExecStart=",
-          "ExecStart=${nft_path} -c -I /etc/nftables/puppet -f $config_path",
-          "ExecReload=",
-          "ExecReload=${nft_path} -c -I /etc/nftables/puppet -f $config_path",
-          "",
-          ].join("\n"),
-        notify  => Service["nftables"],
       }
       EOS
       apply_manifest(pp, catch_failures: true)
@@ -236,29 +144,6 @@ describe 'nftables class' do
          'FORWARD',
         ]:
           table => 'netdev-filter';
-      }
-      $config_path = $facts['os']['family'] ? {
-        'Archlinux' => '/etc/nftables.conf',
-        'Debian' => '/etc/nftables.conf',
-        default => '/etc/sysconfig/nftables.conf',
-      }
-      $nft_path = $facts['os']['family'] ? {
-        'Archlinux' => '/usr/bin/nft',
-        default => '/usr/sbin/nft',
-      }
-      # nftables cannot be started in docker so replace service with a validation only.
-      systemd::dropin_file{"zzz_docker_nft.conf":
-        ensure  => present,
-        unit    => "nftables.service",
-        content => [
-          "[Service]",
-          "ExecStart=",
-          "ExecStart=${nft_path} -c -I /etc/nftables/puppet -f $config_path",
-          "ExecReload=",
-          "ExecReload=${nft_path} -c -I /etc/nftables/puppet -f $config_path",
-          "",
-          ].join("\n"),
-        notify  => Service["nftables"],
       }
       EOS
       apply_manifest(pp, catch_failures: true)

@@ -14,29 +14,6 @@ describe 'nftables class' do
       nftables::file{'geoip':
         content => "# A comment should not fail\n",
       }
-      $config_path = $facts['os']['family'] ? {
-        'Archlinux' => '/etc/nftables.conf',
-        'Debian' => '/etc/nftables.conf',
-        default => '/etc/sysconfig/nftables.conf',
-      }
-      $nft_path = $facts['os']['family'] ? {
-        'Archlinux' => '/usr/bin/nft',
-        default => '/usr/sbin/nft',
-      }
-      # nftables cannot be started in docker so replace service with a validation only.
-      systemd::dropin_file{"zzz_docker_nft.conf":
-        ensure  => present,
-        unit    => "nftables.service",
-        content => [
-          "[Service]",
-          "ExecStart=",
-          "ExecStart=${nft_path} -c -I /etc/nftables/puppet -f ${config_path}",
-          "ExecReload=",
-          "ExecReload=${nft_path} -c -I /etc/nftables/puppet -f ${config_path}",
-          "",
-          ].join("\n"),
-        notify  => Service["nftables"],
-      }
       EOS
       # Run it twice and test for idempotency
       apply_manifest(pp, catch_failures: true)

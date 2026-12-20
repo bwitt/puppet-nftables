@@ -10,3 +10,4 @@ spec/spec_helper_acceptance.rb:
 .github/workflows/ci.yml:
   with:
     unit_runs_on: 'cern-self-hosted'
+    beaker_hypervisor: 'vagrant_libvirt'
